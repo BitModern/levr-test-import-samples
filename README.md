@@ -35,7 +35,7 @@ npx playwright test
 The three tests run against the sign-in page, and the report is written to `playwright/results/junit.xml`. Push it to Levr from the same folder:
 
 ```bash
-levr push results/junit.xml --source playwright-sample
+levr push results/junit.xml --source playwright-sample --artifacts test-results
 ```
 
 ## Selenium with pytest
@@ -59,7 +59,9 @@ On Windows, use `.venv\Scripts\pip` and `.venv\Scripts\pytest` instead.
 
 ## What a push does
 
-`levr push` sends the report to your Levr workspace. It creates a run with one result for each test, failed tests included, and files the results under the automation source named by `--source`. Each push with the same source adds a new run to it.
+`levr push` sends the report to your Levr workspace. It creates a run with one result for each test, failed tests included, and files the results under the automation source named by `--source`. Each push with the same source adds a new run to it. In Levr, open your team's **Automations** page and choose the source to see its runs.
+
+A failing Playwright test keeps a screenshot and a trace in `playwright/test-results/`. `--artifacts test-results` uploads them, so they show on the failed result in Levr.
 
 ## In CI
 

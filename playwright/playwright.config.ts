@@ -11,6 +11,11 @@ export default defineConfig({
   reporter: [['list'], ['junit', { outputFile: 'results/junit.xml' }]],
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
+    // A failing test keeps a screenshot and a trace in test-results/. The
+    // JUnit report references them, and `levr push --artifacts test-results`
+    // uploads them to the failed result.
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

@@ -44,7 +44,7 @@ jobs:
         if: ${{ !cancelled() && env.HAS_LEVR_TOKEN == 'true' }}
         env:
           LEVR_TOKEN: ${{ secrets.LEVR_TOKEN }}
-        run: npx @levr-one/cli@latest push results/junit.xml --source playwright-sample
+        run: npx @levr-one/cli@latest push results/junit.xml --source playwright-sample --artifacts test-results
 
       - name: Say that the push was skipped
         if: ${{ !cancelled() && env.HAS_LEVR_TOKEN != 'true' }}
