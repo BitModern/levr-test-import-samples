@@ -1,0 +1,12 @@
+{
+  "name": "levr-playwright-sample",
+  "private": true,
+  "description": "Playwright tests for a practice sign-in page, reported to Levr as JUnit XML.",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

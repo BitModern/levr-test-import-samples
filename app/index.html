@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Practice sign-in — a page to test</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #17181c;
+    --muted: #5c6270;
+    --line: #d9dce3;
+    --accent: #2f6df6;
+    --bad: #c0392b;
+    --good: #1e7f4f;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #101216;
+      --card: #191c22;
+      --ink: #f2f3f5;
+      --muted: #9aa1ad;
+      --line: #2c313a;
+      --accent: #6f9bff;
+      --bad: #ff8a7a;
+      --good: #5ddca0;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--ink);
+    font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { width: 100%; max-width: 380px; }
+  .banner {
+    margin-bottom: 16px;
+    padding: 10px 12px;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px;
+  }
+  h1 { margin: 0 0 4px; font-size: 19px; }
+  .sub { margin: 0 0 20px; color: var(--muted); font-size: 13px; }
+  label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 600; }
+  input {
+    width: 100%;
+    margin-bottom: 14px;
+    padding: 9px 11px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  input:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button {
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  #message { min-height: 20px; margin-top: 14px; font-size: 13px; }
+  #message[data-tone="error"] { color: var(--bad); }
+  #message[data-tone="success"] { color: var(--good); }
+  .creds { margin-top: 18px; color: var(--muted); font-size: 12px; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <p class="banner">
+      This is a <strong>practice page</strong> for a testing walkthrough. It is
+      not a real product and not a real account.
+    </p>
+    <div class="card">
+      <h1>Sign in</h1>
+      <p class="sub">Acme Internal Tools</p>
+
+      <form id="signin" novalidate>
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="off" />
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="off" />
+
+        <button id="submit" type="submit">Sign in</button>
+      </form>
+
+      <p id="message" role="status" aria-live="polite"></p>
+
+      <p class="creds">
+        Working account: <code>taylor@acme.test</code> /
+        <code>Correct1</code>
+      </p>
+    </div>
+  </div>
+
+<script>
+function evaluateSignIn(email, password) {
+  var account = { email: 'taylor@acme.test', password: 'Correct1' };
+  var normalisedEmail = String(email || '').trim().toLowerCase();
+  if (!normalisedEmail || !password) {
+    return { outcome: 'error', message: 'Enter both an email address and a password.' };
+  }
+  if (normalisedEmail !== account.email.toLowerCase()) {
+    return { outcome: 'error', message: 'We do not recognise that email address.' };
+  }
+  if (password !== account.password) {
+    return { outcome: 'error', message: 'That password is not correct.' };
+  }
+  return { outcome: 'signed-in', message: 'Signed in as ' + account.email + '.' };
+}
+
+(function () {
+  var form = document.getElementById('signin');
+  var message = document.getElementById('message');
+
+  function render(result) {
+    message.textContent = result.message;
+    message.setAttribute('data-tone', result.outcome === 'signed-in' ? 'success' : 'error');
+  }
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    message.textContent = '';
+    message.removeAttribute('data-tone');
+    render(
+      evaluateSignIn(
+        document.getElementById('email').value,
+        document.getElementById('password').value
+      )
+    );
+  });
+})();
+</script>
+</body>
+</html>

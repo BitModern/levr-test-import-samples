@@ -1,0 +1,50 @@
+name: Selenium
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    # Says whether the LEVR_TOKEN secret exists, without holding the token.
+    env:
+      HAS_LEVR_TOKEN: ${{ secrets.LEVR_TOKEN != '' }}
+    defaults:
+      run:
+        working-directory: selenium-pytest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Selenium and pytest
+        run: pip install -r requirements.txt
+
+      # pytest.ini writes the JUnit report to results/junit.xml. The runner
+      # already has Chrome, and Selenium Manager fetches its driver.
+      - name: Run the Selenium tests
+        run: pytest
+
+      - name: Upload the JUnit report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-junit-report
+          path: selenium-pytest/results/junit.xml
+
+      # Runs after failed tests too. The token is set on this step only.
+      - name: Push results to Levr
+        if: ${{ !cancelled() && env.HAS_LEVR_TOKEN == 'true' }}
+        env:
+          LEVR_TOKEN: ${{ secrets.LEVR_TOKEN }}
+        run: npx @levr-one/cli@latest push results/junit.xml --source selenium-sample
+
+      - name: Say that the push was skipped
+        if: ${{ !cancelled() && env.HAS_LEVR_TOKEN != 'true' }}
+        run: "echo '::notice::Levr push skipped: LEVR_TOKEN is not set'"
