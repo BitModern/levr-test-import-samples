@@ -38,6 +38,12 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
 
 @pytest.fixture(scope="session")
 def app_url():
+    if not (APP_DIR / "index.html").is_file():
+        pytest.exit(
+            f"The practice page is missing: {APP_DIR / 'index.html'}. "
+            "Keep the app folder next to selenium-pytest.",
+            returncode=1,
+        )
     handler = functools.partial(QuietHandler, directory=str(APP_DIR))
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
