@@ -14,7 +14,21 @@ from pathlib import Path
 import pytest
 from selenium import webdriver
 
-APP_DIR = Path(__file__).resolve().parent.parent / "app"
+SAMPLE_DIR = Path(__file__).resolve().parent
+APP_DIR = SAMPLE_DIR.parent / "app"
+
+
+def pytest_configure(config):
+    """Write the JUnit report to results/junit.xml in this folder.
+
+    pytest resolves a relative --junitxml path against the directory it was
+    started from, so `pytest selenium-pytest` from the repository root would
+    otherwise write ./results/junit.xml there. Anchoring it here keeps the
+    report where the README's `levr push` looks for it.
+    """
+    xmlpath = getattr(config.option, "xmlpath", None)
+    if xmlpath and not Path(xmlpath).is_absolute():
+        config.option.xmlpath = str(SAMPLE_DIR / xmlpath)
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):

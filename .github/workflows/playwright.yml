@@ -10,6 +10,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
+    # A hung browser or download stops here instead of holding a runner for hours.
+    timeout-minutes: 15
     # Says whether the LEVR_TOKEN secret exists, without holding the token.
     env:
       HAS_LEVR_TOKEN: ${{ secrets.LEVR_TOKEN != '' }}
